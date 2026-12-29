@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ME MEET — سبورة تعاونية (وحدة مستقلة)</title>
+<meta name="theme-color" content="#190638" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="meet-whiteboard.css" />
+<style>
+  :root{
+    --midnight:#190638; --royal:#3B0B86; --primary:#7018D8; --btn:#801FE8;
+    --violet:#A64DFF; --lav:#D8B4FE; --bg:#F4ECFF; --ink:#190638;
+    --font:'Cairo', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--font); background:
+      radial-gradient(1200px 600px at 85% -10%, #3B0B86 0%, transparent 55%),
+      radial-gradient(900px 500px at 0% 110%, #7018D8 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); display:flex; flex-direction:column; min-height:100dvh;
+  }
+  header.app{
+    display:flex; align-items:center; gap:10px; padding:12px 16px; min-width:0;
+    background:linear-gradient(120deg,#190638,#3B0B86 60%,#7018D8);
+    color:#fff; box-shadow:0 6px 24px rgba(25,6,56,.28);
+  }
+  header.app .mark{width:34px;height:34px;flex:0 0 auto}
+  header.app h1{font-size:15px;font-weight:800;margin:0;letter-spacing:.2px}
+  header.app .sub{font-size:11px;opacity:.78;font-weight:600;margin-inline-start:auto;text-align:left}
+  .badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+
+  main{flex:1 1 auto; display:flex; min-height:0; min-width:0; padding:0; overflow:hidden}
+  #boardWrap{flex:1 1 auto; min-height:0; min-width:0; display:none; padding:10px; overflow:hidden}
+  #boardWrap.on{display:flex}
+  #board{flex:1 1 auto; min-height:0; min-width:0; box-shadow:0 18px 50px rgba(25,6,56,.18); border-radius:20px; overflow:hidden; background:#fff}
+
+  /* lobby */
+  .lobby{flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:20px}
+  .card{
+    width:min(520px,100%); background:#fff; border-radius:24px; padding:26px 24px 22px;
+    box-shadow:0 24px 60px rgba(25,6,56,.22); border:1px solid rgba(25,6,56,.06);
+  }
+  .card h2{margin:0 0 4px; font-size:20px; font-weight:800; color:var(--midnight)}
+  .card p.lead{margin:0 0 18px; font-size:13px; color:#5B4B78; line-height:1.7}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:12px; font-weight:700; color:#5B4B78; margin-bottom:6px}
+  .field input{
+    width:100%; padding:11px 13px; border-radius:12px; border:1.5px solid #E4D7FA;
+    font-family:var(--font); font-size:14px; font-weight:600; color:var(--ink); background:#FBF8FF; outline:none;
+  }
+  .field input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(112,24,216,.12)}
+  .row{display:flex; gap:8px; flex-wrap:wrap}
+  .btn{
+    appearance:none; border:0; cursor:pointer; font-family:var(--font); font-weight:700; font-size:13.5px;
+    padding:12px 16px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    transition:transform .12s ease, box-shadow .15s ease, background .15s ease; flex:1 1 150px;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,#801FE8,#7018D8); color:#fff; box-shadow:0 10px 24px rgba(112,24,216,.34)}
+  .btn-ghost{background:#F4ECFF; color:var(--royal); border:1.5px solid #E4D7FA}
+  .btn[disabled]{opacity:.55; cursor:not-allowed}
+  .hint{font-size:11.5px; color:#7A6A96; line-height:1.7; margin-top:14px}
+  .hint b{color:var(--primary)}
+  .err{background:#FFF1F1; color:#B4232A; border:1px solid #FFD9DB; border-radius:10px; padding:9px 11px; font-size:12px; margin-top:10px; display:none}
+  .err.on{display:block}
+  .mode-tag{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#5B4B78; background:#F4ECFF; border:1px solid #E4D7FA; padding:4px 10px; border-radius:999px; margin-bottom:14px}
+  .mode-tag .dot{width:7px;height:7px;border-radius:50%;background:#2fb36b}
+
+  /* top strip inside board view */
+  .strip{
+    display:flex; align-items:center; gap:8px; padding:8px 14px; flex-wrap:wrap; min-width:0; background:#fff;
+    border-bottom:1px solid #EFE6FD; font-size:12px; color:#5B4B78; flex-wrap:wrap;
+  }
+  .strip .pill{background:#F4ECFF; border:1px solid #E4D7FA; border-radius:999px; padding:4px 10px; font-weight:700; color:var(--royal)}
+  .strip .spacer{flex:1 1 auto}
+  .strip button{font-size:11.5px; padding:6px 10px; border-radius:9px; border:1px solid #E4D7FA; background:#fff; color:var(--royal); font-weight:700; cursor:pointer; font-family:var(--font)}
+  #diag{display:none; font-family:ui-monospace,monospace; font-size:10.5px; background:#190638; color:#D8B4FE; padding:6px 10px; direction:ltr; text-align:left}
+  #diag.on{display:block}
+  @media (max-width:560px){
+    header.app{padding:10px 12px}
+    header.app .sub{display:none}
+    #boardWrap{padding:0}
+    #board{border-radius:0; box-shadow:none}
+    .card{padding:20px 16px; border-radius:20px}
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <svg class="mark" viewBox="0 0 96 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#A64DFF"/><stop offset=".55" stop-color="#801FE8"/><stop offset="1" stop-color="#3B0B86"/>
+      </linearGradient>
+      <mask id="mh"><rect width="96" height="96" fill="#fff"/><circle cx="48" cy="50" r="16" fill="#000"/></mask>
+    </defs>
+    <g mask="url(#mh)"><path d="M20 78V26l28 24 28-24v52" fill="none" stroke="url(#mg)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle cx="48" cy="50" r="16" fill="url(#mg)"/>
+    <circle cx="48" cy="50" r="8.4" fill="none" stroke="#F3E7FF" stroke-opacity=".92" stroke-width="2.4"/>
+  </svg>
+  <h1>ME MEET — سبورة تعاونية</h1>
+  <span class="badge">وحدة مستقلة v1.0</span>
+  <span class="sub">صفر تكلفة · مفتوحة المصدر · بدون API مدفوع</span>
+</header>
+
+<main>
+  <section class="lobby" id="lobby">
+    <div class="card">
+      <div class="mode-tag"><span class="dot"></span> تجربة الوحدة — مش التطبيق الكامل</div>
+      <h2>ابدئي السبورة</h2>
+      <p class="lead">سبورة لحظية: رسم حر، أشكال، نص عربي، تحديد وتحريك، تمرير وتكبير. جرّبيها على نفس الجهاز (تابعين) أو على جهازين مختلفين بكود غرفة.</p>
+
+      <div class="field">
+        <label for="name">الاسم اللي يظهر للمشاركين</label>
+        <input id="name" autocomplete="off" placeholder="ميس منة" />
+      </div>
+      <div class="field">
+        <label for="room">كود الغرفة</label>
+        <input id="room" autocomplete="off" placeholder="meet-1" dir="ltr" />
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary" id="goLocal">نفس الجهاز (تابعين)</button>
+        <button class="btn btn-ghost" id="goHost">إنشاء غرفة لجهاز تاني</button>
+        <button class="btn btn-ghost" id="goGuest">الانضمام بكود</button>
+      </div>
+      <div class="err" id="err"></div>
+      <p class="hint">
+        <b>نفس الجهاز:</b> يفتح تاب جديد بنفس الكود وبيتزامنوا فورًا (من غير إنترنت).<br>
+        <b>جهاز تاني:</b> بيفتح غرفة على وسيط PeerJS المجاني؛ الموبايل واللابتوب بيدخلوا بنفس الكود.<br>
+        في ME MEET الحقيقي، السبورة بتوصل على قنوات الاجتماع نفسها — من غير أي وسيط خارجي.
+      </p>
+    </div>
+  </section>
+
+  <section id="boardWrap">
+    <div id="board"></div>
+  </section>
+</main>
+
+<div class="strip" id="strip" style="display:none">
+  <span class="pill" id="modePill">—</span>
+  <span class="pill" id="roomPill">—</span>
+  <span id="statusTxt">—</span>
+  <span class="spacer"></span>
+  <button id="copyLink">نسخ لينك الغرفة</button>
+  <button id="leaveBtn">خروج</button>
+</div>
+<div id="diag"></div>
+
+<script src="peerjs.min.js"></script>
+<script src="meet-whiteboard.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var wb = null;
+
+  function randRoom() {
+    return 'meet-' + Math.random().toString(36).slice(2, 7);
+  }
+  function setErr(msg) {
+    var e = $('err');
+    if (!msg) { e.classList.remove('on'); e.textContent = ''; return; }
+    e.textContent = msg; e.classList.add('on');
+  }
+
+  $('name').value = params.get('name') || localStorage.getItem('mwb.name') || '';
+  $('room').value = params.get('room') || localStorage.getItem('mwb.room') || randRoom();
+
+  function start(mode, role) {
+    var name = ($('name').value || '').trim() || 'ضيف';
+    var room = ($('room').value || '').trim() || randRoom();
+    localStorage.setItem('mwb.name', name);
+    localStorage.setItem('mwb.room', room);
+    setErr('');
+    try {
+      var transport;
+      if (mode === 'local') transport = MeetWhiteboard.transports.local(room);
+      else transport = MeetWhiteboard.transports.peerjs(room, { role: role || 'guest' });
+    } catch (err) {
+      setErr('تعذّر تشغيل الاتصال: ' + err.message);
+      return;
+    }
+
+    $('lobby').style.display = 'none';
+    $('boardWrap').classList.add('on');
+    $('strip').style.display = 'flex';
+    $('modePill').textContent = mode === 'local' ? 'نفس الجهاز (BroadcastChannel)' : ('PeerJS — ' + (role === 'host' ? 'مضيف' : 'ضيف'));
+    $('roomPill').textContent = 'الغرفة: ' + room;
+
+    wb = MeetWhiteboard.create({
+      container: '#board',
+      room: room,
+      transport: transport,
+      persist: true,
+      user: { id: 'u-' + Math.random().toString(36).slice(2, 8), name: name },
+      locale: 'ar'
+    });
+
+    wb.on('status', function (s) {
+      var map = { online: 'متصل', connecting: 'جارٍ الاتصال…', offline: 'غير متصل', 'host-taken': 'الغرفة مشغولة — جرّبي كود تاني', local: 'محلي' };
+      $('statusTxt').textContent = map[s] || s;
+      if (s === 'host-taken') setErr('في مضيف بنفس الكود بالفعل. غيّري الكود أو اضغطي «الانضمام بكود».');
+    });
+    wb.on('change', function () { updateDiag(); });
+    wb.on('saved', function () { updateDiag(); });
+
+    var url = location.origin + location.pathname + '?room=' + encodeURIComponent(room) + '&mode=' + mode + '&auto=1&name=' + encodeURIComponent(name);
+    $('copyLink').onclick = function () {
+      var text = url;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $('copyLink').textContent = 'اتنسخ ✓'; setTimeout(function () { $('copyLink').textContent = 'نسخ لينك الغرفة'; }, 1600); });
+      else window.prompt('انسخي اللينك:', text);
+    };
+
+    if (params.get('debug') === '1') $('diag').classList.add('on');
+    window.__wb = wb; window.__url = url;
+    updateDiag();
+  }
+
+  function updateDiag() {
+    if (!wb || !$('diag').classList.contains('on')) return;
+    var s = wb.stats();
+    $('diag').textContent = JSON.stringify(s);
+  }
+
+  $('goLocal').onclick = function () { start('local'); };
+  $('goHost').onclick = function () { start('p2p', 'host'); };
+  $('goGuest').onclick = function () { start('p2p', 'guest'); };
+  $('leaveBtn').onclick = function () {
+    if (wb) { wb.destroy(); wb = null; }
+    location.href = location.pathname;
+  };
+
+  if (params.get('auto') === '1' && params.get('mode') && params.get('room')) {
+    start(params.get('mode'), params.get('role') || (params.get('mode') === 'p2p' ? 'guest' : undefined));
+  }
+})();
+</script>
+</body>
+</html>
